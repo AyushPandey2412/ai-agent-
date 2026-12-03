@@ -1,11 +1,12 @@
+import multipart from "@fastify/multipart";
 import Fastify, { type FastifyInstance } from "fastify";
 import type { Sequelize } from "sequelize";
-import { registerAuthRoutes } from "../../../src/modules/auth/auth.routes.js";
-import { registerInvoiceRoutes } from "../../../src/modules/invoices/invoice.routes.js";
-import { registerOrganizationRoutes } from "../../../src/modules/organizations/organization.routes.js";
-import { registerVendorRoutes } from "../../../src/modules/vendors/vendor.routes.js";
+import type { EmbeddingAdapter } from "../../../src/integrations/llm/embedding.adapter.js";
+import type { StorageAdapter } from "../../../src/integrations/storage/storage.interface.js";
 import { AppError } from "../../../src/shared/errors.js";
-import { createRequireAuth, requireTenant } from "./plugins/auth.js";
+import type { DocumentProcessingEnqueuer } from "../../worker/src/queues/document-processing.queue.js";
+import type { ReconciliationEnqueuer } from "../../worker/src/queues/reconciliation.queue.js";
+import { registerV1Routes } from "./routes/v1/index.js";
 
 export interface HealthDependencies {
   checkDatabase: () => Promise<void>;
@@ -16,11 +17,16 @@ export interface BuildAppOptions {
   healthDeps: HealthDependencies;
   sequelize?: Sequelize;
   jwtSecret?: string;
+  storage?: StorageAdapter;
+  maxUploadBytes?: number;
+  enqueuer?: DocumentProcessingEnqueuer;
+  reconciliationEnqueuer?: ReconciliationEnqueuer;
+  embeddingAdapter?: EmbeddingAdapter;
   logger?: boolean;
 }
 
 /**
- * Builds the Fastify application instance with health and Phase 1 routes.
+ * Builds the Fastify application instance with health and versioned v1 routes.
  */
 export function buildApp(options: BuildAppOptions): FastifyInstance {
   const app = Fastify({
@@ -66,11 +72,31 @@ export function buildApp(options: BuildAppOptions): FastifyInstance {
   });
 
   if (options.sequelize && options.jwtSecret) {
-    const requireAuth = createRequireAuth(options.jwtSecret);
-    void registerAuthRoutes(app, options.jwtSecret);
-    void registerOrganizationRoutes(app, options.sequelize, requireAuth);
-    void registerVendorRoutes(app, requireAuth, requireTenant);
-    void registerInvoiceRoutes(app, requireAuth, requireTenant);
+    const maxUploadBytes = options.maxUploadBytes ?? 15_000_000;
+    const sequelize = options.sequelize;
+    const jwtSecret = options.jwtSecret;
+
+    void app.register(multipart, {
+      limits: {
+        files: 1,
+        fileSize: maxUploadBytes,
+      },
+    });
+
+    void app.register(
+      async (v1App) => {
+        await registerV1Routes(v1App, {
+          sequelize,
+          jwtSecret,
+          maxUploadBytes,
+          storage: options.storage,
+          enqueuer: options.enqueuer,
+          reconciliationEnqueuer: options.reconciliationEnqueuer,
+          embeddingAdapter: options.embeddingAdapter,
+        });
+      },
+      { prefix: "/v1" },
+    );
   }
 
   return app;

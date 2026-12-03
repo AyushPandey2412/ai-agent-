@@ -1,36 +1,24 @@
-import type { FastifyInstance } from "fastify";
-import { z } from "zod";
 import { User } from "../../database/models/user.model.js";
-import { parseWithSchema } from "../../shared/validation.js";
 import { conflictError, unauthorizedError } from "../../shared/errors.js";
+import type { AuthCredentialsInput, AuthResponse } from "./auth.types.js";
 import { signAccessToken } from "./jwt.js";
 import { hashPassword, verifyPassword } from "./password.js";
 
-const authCredentialsSchema = z.object({
-  email: z.string().trim().email("Valid email is required").max(255),
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters")
-    .max(128),
-});
+export class AuthService {
+  private readonly jwtSecret: string;
 
-export async function registerAuthRoutes(
-  app: FastifyInstance,
-  jwtSecret: string,
-): Promise<void> {
-  app.post("/v1/auth/register", async (request, reply) => {
-    const { email, password } = parseWithSchema(
-      authCredentialsSchema,
-      request.body,
-    );
-    const normalizedEmail = email.toLowerCase();
+  constructor(jwtSecret: string) {
+    this.jwtSecret = jwtSecret;
+  }
 
+  async register(input: AuthCredentialsInput): Promise<AuthResponse> {
+    const normalizedEmail = input.email.toLowerCase();
     const existing = await User.findOne({ where: { email: normalizedEmail } });
     if (existing) {
       throw conflictError("An account with this email already exists");
     }
 
-    const passwordHash = await hashPassword(password);
+    const passwordHash = await hashPassword(input.password);
     const user = await User.create({
       email: normalizedEmail,
       passwordHash,
@@ -38,47 +26,42 @@ export async function registerAuthRoutes(
 
     const accessToken = signAccessToken(
       { userId: user.id, email: user.email },
-      jwtSecret,
+      this.jwtSecret,
     );
 
-    return reply.status(201).send({
+    return {
       user: {
         id: user.id,
         email: user.email,
         createdAt: user.createdAt,
       },
       accessToken,
-    });
-  });
+    };
+  }
 
-  app.post("/v1/auth/login", async (request, reply) => {
-    const { email, password } = parseWithSchema(
-      authCredentialsSchema,
-      request.body,
-    );
-    const normalizedEmail = email.toLowerCase();
-
+  async login(input: AuthCredentialsInput): Promise<AuthResponse> {
+    const normalizedEmail = input.email.toLowerCase();
     const user = await User.findOne({ where: { email: normalizedEmail } });
     if (!user) {
       throw unauthorizedError("Invalid email or password");
     }
 
-    const isValid = await verifyPassword(password, user.passwordHash);
+    const isValid = await verifyPassword(input.password, user.passwordHash);
     if (!isValid) {
       throw unauthorizedError("Invalid email or password");
     }
 
     const accessToken = signAccessToken(
       { userId: user.id, email: user.email },
-      jwtSecret,
+      this.jwtSecret,
     );
 
-    return reply.status(200).send({
+    return {
       user: {
         id: user.id,
         email: user.email,
       },
       accessToken,
-    });
-  });
+    };
+  }
 }

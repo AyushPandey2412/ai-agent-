@@ -1,8 +1,22 @@
+import type { ConnectionOptions } from "bullmq";
 import { Redis } from "ioredis";
 import { Pool } from "pg";
 import { loadEnv } from "../../../src/config/env.js";
 import { initDatabaseModels } from "../../../src/database/associations.js";
 import { createSequelize } from "../../../src/database/sequelize.js";
+import {
+  MockEmbeddingAdapter,
+  OpenAiEmbeddingAdapter,
+} from "../../../src/integrations/llm/embedding.adapter.js";
+import { LocalStorageAdapter } from "../../../src/integrations/storage/local-storage.adapter.js";
+import {
+  createBullMqEnqueuer,
+  createDocumentProcessingQueue,
+} from "../../worker/src/queues/document-processing.queue.js";
+import {
+  createBullMqReconciliationEnqueuer,
+  createReconciliationQueue,
+} from "../../worker/src/queues/reconciliation.queue.js";
 import { buildApp } from "./app.js";
 
 async function start(): Promise<void> {
@@ -22,9 +36,34 @@ async function start(): Promise<void> {
     lazyConnect: true,
   });
 
+  const storage = new LocalStorageAdapter(env.LOCAL_STORAGE_DIR);
+  const documentQueue = createDocumentProcessingQueue(
+    redis as unknown as ConnectionOptions,
+  );
+  const enqueuer = createBullMqEnqueuer(documentQueue);
+  const reconciliationQueue = createReconciliationQueue(
+    redis as unknown as ConnectionOptions,
+  );
+  const reconciliationEnqueuer =
+    createBullMqReconciliationEnqueuer(reconciliationQueue);
+
+  const embeddingAdapter =
+    env.LLM_PROVIDER === "openai"
+      ? new OpenAiEmbeddingAdapter({
+          apiKey: env.LLM_API_KEY,
+          model: env.EMBEDDING_MODEL,
+          timeoutMs: env.AI_REQUEST_TIMEOUT_MS,
+        })
+      : new MockEmbeddingAdapter();
+
   const app = buildApp({
     sequelize,
     jwtSecret: env.JWT_SECRET,
+    storage,
+    maxUploadBytes: env.MAX_UPLOAD_BYTES,
+    enqueuer,
+    reconciliationEnqueuer,
+    embeddingAdapter,
     healthDeps: {
       checkDatabase: async () => {
         await pgPool.query("SELECT 1");
@@ -44,7 +83,13 @@ async function start(): Promise<void> {
   const shutdown = async (signal: string): Promise<void> => {
     app.log.info({ signal }, "Shutting down API server");
     await app.close();
-    await Promise.allSettled([pgPool.end(), sequelize.close(), redis.quit()]);
+    await Promise.allSettled([
+      documentQueue.close(),
+      reconciliationQueue.close(),
+      pgPool.end(),
+      sequelize.close(),
+      redis.quit(),
+    ]);
     process.exit(0);
   };
 
