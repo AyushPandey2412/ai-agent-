@@ -8,6 +8,7 @@ import {
   type NonAttribute,
   type Sequelize,
 } from "sequelize";
+import type { Document } from "./document.model.js";
 import type { InvoiceItem } from "./invoice-item.model.js";
 import type { Organization } from "./organization.model.js";
 import type { Vendor } from "./vendor.model.js";
@@ -18,6 +19,7 @@ export class Invoice extends Model<
 > {
   declare id: CreationOptional<string>;
   declare organizationId: ForeignKey<Organization["id"]>;
+  declare documentId: CreationOptional<ForeignKey<Document["id"]> | null>;
   declare vendorId: CreationOptional<ForeignKey<Vendor["id"]> | null>;
   declare invoiceNumber: CreationOptional<string | null>;
   declare invoiceDate: CreationOptional<string | null>;
@@ -48,6 +50,10 @@ export function initInvoiceModel(sequelize: Sequelize): typeof Invoice {
       organizationId: {
         type: DataTypes.UUID,
         allowNull: false,
+      },
+      documentId: {
+        type: DataTypes.UUID,
+        allowNull: true,
       },
       vendorId: {
         type: DataTypes.UUID,
