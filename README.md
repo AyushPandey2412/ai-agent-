@@ -1,50 +1,132 @@
-# LedgerAI
+# LedgerAI — AI Invoice Processing & Financial Reconciliation Backend
 
-Multi-tenant AI invoice processing and financial reconciliation backend.
+LedgerAI is a multi-tenant backend that accepts invoice documents and bank statements, extracts structured financial data, validates it with deterministic rules, routes uncertain cases to human review, reconciles invoices against bank transactions, exports auditable reports, delivers signed webhooks, and answers questions over validated records using tenant-scoped RAG.
 
-> **Current status:** Phase 0 (Foundation — TypeScript, Fastify API, Zod environment validation, Docker Compose for PostgreSQL + Redis, and `/health` check).
+> **Core Principle:** Use AI for extraction and explanations, **never** as the authority for financial calculations or compliance decisions.
 
-## Prerequisites
+---
 
+## Architecture
+
+```text
+Client (curl / Postman)
+   │
+   ▼ HTTPS
+Fastify API (apps/api)
+   ├── Auth & Tenant Isolation (JWT + organization_members)
+   ├── Uploads (magic-byte check + SHA-256 + private StorageAdapter) -> 202 Accepted
+   ├── Reviews, Corrections & Audit Logs
+   ├── Bank CSV Import (decimal-safe minor units + dedup_key)
+   ├── Reports (CSV export with formula-injection protection)
+   ├── Webhooks (AES-256-GCM secrets + HMAC-SHA256 + replay window)
+   └── RAG Chat (SQL aggregation + pgvector cosine retrieval)
+   │
+   ├──► PostgreSQL + pgvector (Source of truth)
+   ├──► Private Object Store (./.data/uploads in local dev)
+   └──► Redis + BullMQ
+           │
+           ▼
+Worker Process (apps/worker)
+   ├── document-processing: OCR -> LLM (untrusted text tags) -> Strict Zod -> Deterministic Rules
+   ├── reconciliation:      Explainable scoring (amount, ref, vendor, date)
+   ├── webhook-delivery:    Signed HTTP delivery with exponential backoff
+   └── rag-indexing:        Versioned chunking + embedding (retires old chunks)
+```
+
+---
+
+## Document Processing Lifecycle
+
+```text
+RECEIVED ─► STORED ─► QUEUED ─► EXTRACTING_TEXT ─► STRUCTURING ─► VALIDATING
+                                                                     ├──► READY_FOR_RECONCILIATION
+                                                                     ├──► NEEDS_REVIEW (ReviewTask created)
+                                                                     └──► FAILED (retryable / terminal)
+```
+
+Document processing status is tracked separately from invoice validation/review status.
+
+---
+
+## Quick Start
+
+### 1. Prerequisites
 - Node.js 22+
 - npm 10+
 - Docker & Docker Compose
 
-## Local Setup
-
-1. Install dependencies:
-
+### 2. Setup & Run
 ```bash
 npm install
-```
-
-2. Create your local environment file:
-
-```bash
 cp .env.example .env
-```
-
-3. Start PostgreSQL and Redis:
-
-```bash
 docker compose up -d
+npm run db:migrate
+npm run db:seed
 ```
 
-4. Start the API in development mode:
-
+Start the API and Worker in separate terminals:
 ```bash
 npm run dev:api
+npm run dev:worker
 ```
 
-5. Verify the health endpoint:
-
+Verify health:
 ```bash
 curl http://localhost:3000/health
 ```
 
-## Scripts
+### Demo Credentials (Local/Dev Only)
+- **Email:** `demo@ledgerai.local`
+- **Password:** `DemoPass123!`
 
-- `npm run dev:api` — Start Fastify API with hot reload (`tsx watch`)
-- `npm run typecheck` — Run TypeScript compiler checks (`tsc --noEmit`)
-- `npm run build` — Compile TypeScript to `dist/`
-- `npm test` — Run Vitest tests
+---
+
+## Environment Variables
+
+See [.env.example](.env.example):
+- `NODE_ENV`, `PORT`, `API_BASE_URL`
+- `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET` (min 32 chars)
+- `STORAGE_PROVIDER`, `LOCAL_STORAGE_DIR`, `MAX_UPLOAD_BYTES`
+- `OCR_PROVIDER` (`local`), `LLM_PROVIDER` (`mock` or `openai`), `LLM_API_KEY`, `LLM_MODEL`, `EMBEDDING_MODEL`, `AI_REQUEST_TIMEOUT_MS`
+
+---
+
+## Key API Endpoints
+
+| Method + Path | Purpose |
+|---|---|
+| `GET /health` | Database & Redis connectivity check |
+| `POST /v1/auth/register` / `login` | User registration and JWT login |
+| `POST /v1/organizations` / `GET` | Create/list organizations |
+| `POST /v1/vendors` / `GET` | Tenant-scoped vendor management |
+| `POST /v1/documents` | Upload PDF/JPEG/PNG (`202 Accepted`) |
+| `GET /v1/documents` / `:id` | List/inspect document status |
+| `GET /v1/invoices` / `:id` | List/inspect invoices & line items |
+| `PATCH /v1/invoices/:id` | Correct invoice fields with audit trail |
+| `GET /v1/reviews` | List pending/resolved review tasks |
+| `POST /v1/reviews/:id/approve` / `reject` | Idempotent approval/rejection |
+| `POST /v1/bank-imports` / `GET :id` | Validated CSV import with row errors |
+| `POST /v1/reconciliations` / `GET :id` | Start/inspect reconciliation run (`202`) |
+| `POST /v1/reconciliation-matches/:id/confirm` / `reject` | Confirm (with over-allocation guard) or reject |
+| `GET /v1/reports/invoices.csv` | Filtered CSV export |
+| `POST /v1/webhooks/endpoints` / `GET` | Manage signed webhook endpoints |
+| `GET /v1/webhooks/deliveries` | Inspect webhook delivery history |
+| `POST /v1/chat/ask` | Tenant-isolated RAG Q&A with citations |
+
+---
+
+## Testing & AI Evaluation
+
+```bash
+npm run typecheck
+npm run build
+npm test
+npm run eval:extraction
+```
+
+---
+
+## Known Limitations
+- **Local OCR fallback:** Searchable PDFs are extracted with `pdf-parse`; scanned image OCR uses a pluggable fallback hook until a cloud/Tesseract OCR adapter is configured.
+- **GST compliance:** GSTIN check-digit validation and CGST/SGST vs. IGST arithmetic checks are accounting aids, not statutory GST filing or legal compliance guarantees.
+- **Demo/local storage:** `LocalStorageAdapter` stores files on local disk; swap in an S3/GCS adapter implementing `StorageAdapter` for multi-node production deployments.

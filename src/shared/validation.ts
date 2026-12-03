@@ -4,7 +4,10 @@ import { validationError } from "./errors.js";
 /**
  * Validates input against a Zod schema and throws a standardized AppError on failure.
  */
-export function parseWithSchema<T>(schema: z.ZodType<T>, input: unknown): T {
+export function parseWithSchema<TSchema extends z.ZodTypeAny>(
+  schema: TSchema,
+  input: unknown,
+): z.infer<TSchema> {
   const result = schema.safeParse(input);
   if (!result.success) {
     throw validationError(

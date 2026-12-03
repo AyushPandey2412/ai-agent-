@@ -22,6 +22,25 @@ const envSchema = z.object({
   JWT_SECRET: z
     .string()
     .min(32, "JWT_SECRET must be at least 32 characters long"),
+  STORAGE_PROVIDER: z.enum(["local"]).default("local"),
+  LOCAL_STORAGE_DIR: z.string().min(1).default("./.data/uploads"),
+  MAX_UPLOAD_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1024)
+    .max(100_000_000)
+    .default(15_000_000),
+  OCR_PROVIDER: z.enum(["local"]).default("local"),
+  LLM_PROVIDER: z.enum(["mock", "openai"]).default("mock"),
+  LLM_API_KEY: z.string().optional().default(""),
+  LLM_MODEL: z.string().min(1).default("gpt-4o-mini"),
+  EMBEDDING_MODEL: z.string().min(1).default("text-embedding-3-small"),
+  AI_REQUEST_TIMEOUT_MS: z.coerce
+    .number()
+    .int()
+    .min(1000)
+    .max(120_000)
+    .default(45_000),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

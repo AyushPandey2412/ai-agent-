@@ -6,19 +6,26 @@
   "type": "module",
   "scripts": {
     "dev:api": "tsx watch apps/api/src/server.ts",
+    "dev:worker": "tsx watch apps/worker/src/worker.ts",
     "build": "tsc",
     "start:api": "node dist/apps/api/src/server.js",
+    "start:worker": "node dist/apps/worker/src/worker.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "db:migrate": "tsx src/database/migrator.ts up",
-    "db:migrate:undo": "tsx src/database/migrator.ts down"
+    "db:migrate:undo": "tsx src/database/migrator.ts down",
+    "db:seed": "tsx scripts/seed-demo.ts",
+    "eval:extraction": "tsx scripts/evaluate-extraction.ts"
   },
   "dependencies": {
+    "@fastify/multipart": "^9.0.3",
+    "bullmq": "^5.34.3",
     "dotenv": "^16.4.7",
     "fastify": "^5.2.1",
     "ioredis": "^5.4.2",
     "jsonwebtoken": "^9.0.2",
+    "pdf-parse": "^1.1.1",
     "pg": "^8.13.1",
     "sequelize": "^6.37.5",
     "umzug": "^3.8.2",
@@ -27,6 +34,7 @@
   "devDependencies": {
     "@types/jsonwebtoken": "^9.0.7",
     "@types/node": "^22.10.2",
+    "@types/pdf-parse": "^1.1.4",
     "@types/pg": "^8.11.10",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
