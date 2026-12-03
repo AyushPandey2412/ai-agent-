@@ -9,7 +9,7 @@ LedgerAI is a multi-tenant backend that accepts invoice documents and bank state
 ## Architecture
 
 ```text
-Client (curl / Postman)
+Client (LedgerAI web app / curl / Postman)
    │
    ▼ HTTPS
 Fastify API (apps/api)
@@ -64,13 +64,21 @@ npm run db:migrate
 npm run db:seed
 ```
 
-Start the API and Worker in separate terminals:
+Start the API, Worker, and web app in separate terminals:
 ```bash
 npm run dev:api
 npm run dev:worker
+npm run dev:web
 ```
 
-Verify health:
+The web app runs at `http://localhost:3001`. Copy `apps/web/.env.example` to
+`apps/web/.env.local` if the API is not running at its default
+`http://localhost:3000` URL. Sign in with an account you registered or the
+local demo credentials below. In development, choose **Open sample UI preview**
+on the sign-in page to browse with sample records without an API account.
+Preview mode is read-only and is not available in production.
+
+Verify API health:
 ```bash
 curl http://localhost:3000/health
 ```
@@ -119,7 +127,9 @@ See [.env.example](.env.example):
 
 ```bash
 npm run typecheck
+npm run typecheck:web
 npm run build
+npm run build:web
 npm test
 npm run eval:extraction
 ```

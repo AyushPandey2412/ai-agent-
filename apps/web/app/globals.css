@@ -1,0 +1,78 @@
+:root {
+  color-scheme: light;
+  --page: #f4f3ed;
+  --paper: #fffefa;
+  --ink: #17231f;
+  --muted: #64716a;
+  --line: #e5e6de;
+  --green: #12664f;
+  --green-dark: #0b4c3a;
+  --green-pale: #dcefe7;
+  --amber-pale: #f8edcf;
+  --amber-ink: #87600c;
+  --red-pale: #fae7e3;
+  --red-ink: #a53d33;
+  --sidebar: #122a23;
+  --sidebar-muted: #a9bbb2;
+  --radius-card: 10px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 360px;
+  background: var(--page);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--page);
+  font-family: "Aptos", "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  color: var(--green-dark);
+  background: #c9e6d9;
+}
+
+:focus-visible {
+  outline: 3px solid #6fae91;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

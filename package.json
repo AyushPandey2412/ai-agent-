@@ -5,6 +5,9 @@
   "description": "Multi-tenant AI invoice processing and financial reconciliation backend",
   "type": "module",
   "scripts": {
+    "dev:web": "npm --prefix apps/web run dev",
+    "build:web": "npm --prefix apps/web run build",
+    "typecheck:web": "npm --prefix apps/web run typecheck",
     "dev:api": "tsx watch apps/api/src/server.ts",
     "dev:worker": "tsx watch apps/worker/src/worker.ts",
     "build": "tsc",

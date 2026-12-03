@@ -1,0 +1,446 @@
+.page {
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 27px;
+}
+
+.eyebrow {
+  margin: 0 0 9px;
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.pageHeader h1,
+.setupPage h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(32px, 3.4vw, 42px);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+
+.lede {
+  max-width: 590px;
+  margin: 11px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.primaryAction {
+  flex: 0 0 auto;
+}
+
+.workflow {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.8fr) minmax(420px, 1.2fr);
+  align-items: center;
+  gap: 26px;
+  padding: 21px 24px;
+  border: 1px solid #dfe4dc;
+  border-left: 3px solid var(--green);
+  background: #e9eee7;
+}
+
+.workflowIntro {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.workflowMark {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #bbcec1;
+  border-radius: 50%;
+  color: var(--green-dark);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.workflowIntro h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19px;
+  font-weight: 400;
+}
+
+.workflowIntro p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.workflowSteps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workflowSteps li {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 0 10px;
+}
+
+.workflowSteps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 36px;
+  right: -2px;
+  height: 1px;
+  background: #b7c8bb;
+}
+
+.workflowSteps li span {
+  position: relative;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #aebfb2;
+  border-radius: 50%;
+  color: var(--green-dark);
+  background: #e9eee7;
+  font-size: 8px;
+}
+
+.workflowSteps li strong {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 19px 0 38px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.metric {
+  min-height: 137px;
+  padding: 20px 22px 18px;
+}
+
+.metric + .metric {
+  border-left: 1px solid var(--line);
+}
+
+.metricTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.metric > strong {
+  display: block;
+  margin-top: 12px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 35px;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric > p {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.metricEmphasis {
+  background: #f7f8f2;
+}
+
+.metricDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c99127;
+}
+
+.recentSection {
+  padding-top: 4px;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.sectionHeading .eyebrow {
+  margin-bottom: 5px;
+}
+
+.sectionHeading h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th {
+  height: 42px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  color: #78827b;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.table td {
+  min-height: 60px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #eff0e9;
+  color: #46534c;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.primaryCell,
+.secondaryCell {
+  display: block;
+}
+
+.primaryCell {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.secondaryCell {
+  margin-top: 3px;
+  color: #8a938c;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount {
+  color: var(--ink) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.statusDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.statusReady {
+  color: #24674f;
+  background: #e3f0e9;
+}
+
+.statusReview {
+  color: var(--amber-ink);
+  background: var(--amber-pale);
+}
+
+.statusFailed {
+  color: var(--red-ink);
+  background: var(--red-pale);
+}
+
+.statusNeutral {
+  color: #59665f;
+  background: #eff0ea;
+}
+
+.emptyState {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  padding: 46px 20px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  text-align: center;
+}
+
+.emptyState h3 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.emptyState p {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.feedback {
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.feedbackCompact {
+  min-height: 130px;
+}
+
+.setupPage {
+  width: min(100%, 580px);
+  margin: clamp(28px, 8vh, 85px) auto;
+  padding: 34px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.workspaceForm {
+  display: grid;
+  gap: 18px;
+  margin-top: 28px;
+}
+
+@media (max-width: 900px) {
+  .workflow {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 620px) {
+  .pageHeader {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-bottom: 22px;
+  }
+
+  .primaryAction {
+    width: 100%;
+  }
+
+  .workflow {
+    padding: 18px 16px;
+  }
+
+  .workflowIntro {
+    gap: 10px;
+  }
+
+  .workflowSteps li {
+    padding: 0 5px;
+  }
+
+  .workflowSteps li:not(:last-child)::after {
+    left: 27px;
+  }
+
+  .workflowSteps li strong {
+    font-size: 9px;
+  }
+
+  .metrics {
+    grid-template-columns: 1fr;
+    margin-top: 14px;
+  }
+
+  .metric {
+    min-height: auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 4px 16px;
+    padding: 15px 17px;
+  }
+
+  .metric + .metric {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .metricTop {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .metric > strong {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+    font-size: 30px;
+  }
+
+  .metric > p {
+    grid-column: 1;
+    margin: 0;
+  }
+
+  .sectionHeading {
+    align-items: center;
+  }
+
+  .sectionHeading h2 {
+    font-size: 21px;
+  }
+
+  .table th,
+  .table td {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .setupPage {
+    padding: 25px 20px;
+  }
+}
