@@ -18,7 +18,14 @@ export async function proxyApiRequest(
   request: Request,
   path: string[],
 ): Promise<Response> {
-  if (!path.length || path.some((part) => !/^[a-zA-Z0-9_-]+$/.test(part))) {
+  if (
+    !path.length ||
+    path.some(
+      (part) =>
+        !/^[a-zA-Z0-9_-]+$/.test(part) &&
+        !/^[a-zA-Z0-9_-]+\.csv$/.test(part),
+    )
+  ) {
     return NextResponse.json(
       { code: "INVALID_PATH", message: "Invalid API path" },
       { status: 400 },

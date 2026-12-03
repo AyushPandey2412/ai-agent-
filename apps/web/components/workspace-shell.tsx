@@ -26,6 +26,12 @@ const navigation = [
   { label: "Documents", href: "/app/documents" },
   { label: "Invoices", href: "/app/invoices" },
   { label: "Review queue", href: "/app/reviews" },
+  { label: "Bank imports", href: "/app/bank-imports" },
+  { label: "Reconciliation", href: "/app/reconciliation" },
+  { label: "Reports", href: "/app/reports" },
+  { label: "Ask LedgerAI", href: "/app/chat" },
+  { label: "Vendors", href: "/app/vendors" },
+  { label: "Webhooks", href: "/app/webhooks" },
 ];
 
 interface OrganizationContextValue {

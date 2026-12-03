@@ -78,6 +78,11 @@ local demo credentials below. In development, choose **Open sample UI preview**
 on the sign-in page to browse with sample records without an API account.
 Preview mode is read-only and is not available in production.
 
+The workspace includes invoice and document operations, bank CSV imports,
+reconciliation review, filtered invoice exports, cited LedgerAI Q&A, vendor
+management, and webhook endpoint/delivery history. Live data requires a signed-in
+account; the local preview uses clearly labeled sample records.
+
 Verify API health:
 ```bash
 curl http://localhost:3000/health
